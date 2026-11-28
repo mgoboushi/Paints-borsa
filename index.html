@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10243b"><title>بورصة الدهانات</title>
+<meta name="theme-color" content="#10243b"><title>Egyptian Paints Borsa</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#10243b;--navy2:#183753;--blue:#2474a6;--gold:#d7a84b;--orange:#e77b36;--bg:#f3f6f9;--ink:#1b2b3a;--muted:#718096;--line:#e3e9ef;--white:#fff;--green:#198754;--red:#c74747;--shadow:0 8px 26px #10243b12}
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
@@ -15,8 +16,8 @@ main{padding:25px;min-width:0;max-width:1500px;width:100%;margin:auto}.page-head
 @media(max-width:390px){.company-grid{grid-template-columns:1fr}.header-actions .user-label{display:none}}
 </style></head>
 <body>
-<header><div class="brand"><button class="hamb" onclick="toggleMenu()" style="border:0;background:transparent;color:white;font-size:23px">☰</button><div class="brandmark">ب</div><span>بورصة الدهانات</span></div><div class="header-actions"><span class="user-label" id="headerUser">زائر</span><button id="logoutBtn" class="hidden" onclick="logout()">خروج</button></div></header>
-<div id="loginScreen" class="login-wrap"><div class="login"><div class="brandmark">ب</div><h1>مرحباً بك</h1><div class="sub" style="margin-bottom:22px">سجّل الدخول إلى بورصة الدهانات</div><form onsubmit="login(event)"><div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" required placeholder="name@example.com"></div><div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" required placeholder="••••••••"></div><button class="btn" style="width:100%;padding:12px">تسجيل الدخول</button></form><button class="btn light" style="width:100%;margin-top:10px" onclick="forgotPassword()">نسيت كلمة المرور؟</button><div class="login-note">نسخة تجريبية محلية: دخول المدير التجريبي<br><b>mgoboushi@gmail.com</b> — <b>11111111</b><br>لا تستخدم هذه البيانات في نظام حقيقي. سيتم استبدال الدخول المحلي بمصادقة آمنة عند ربط Supabase.</div></div></div>
+<header><div class="brand"><button class="hamb" onclick="toggleMenu()" style="border:0;background:transparent;color:white;font-size:23px">☰</button><div class="brandmark">ب</div><span>Egyptian Paints Borsa</span></div><div class="header-actions"><span class="user-label" id="headerUser">زائر</span><button id="logoutBtn" class="hidden" onclick="logout()">خروج</button></div></header>
+<div id="loginScreen" class="login-wrap"><div class="login"><div class="brandmark">ب</div><h1>مرحباً بك</h1><div class="sub" style="margin-bottom:22px">سجّل الدخول إلى بورصة الدهانات</div><form onsubmit="login(event)"><div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" required placeholder="name@example.com"></div><div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" required placeholder="••••••••"></div><button class="btn" style="width:100%;padding:12px">تسجيل الدخول</button></form><button class="btn light" style="width:100%;margin-top:10px" onclick="forgotPassword()">نسيت كلمة المرور؟</button><button class="btn light" style="width:100%;margin-top:9px" onclick="registerCustomer()">إنشاء حساب معرض جديد</button><div class="login-note">تسجيل دخول آمن عبر Supabase. حسابات المعارض الجديدة تحتاج موافقة المدير وتفعيل الترخيص قبل الاستخدام.</div></div></div>
 <div id="app" class="hidden"><div class="layout" id="layout"><div class="drawer-mask" onclick="toggleMenu()"></div><aside><div class="profile"><b id="sideName">حساب المستخدم</b><small id="sideMeta">لوحة التحكم</small></div><div class="nav">
 <div class="nav-label">الرئيسية</div><button class="active" data-page="home" onclick="go('home',this)"><span class="ico">⌂</span> الرئيسية</button>
 <div class="nav-label">خدمات الحساب</div><button data-page="accounts" onclick="go('accounts',this)"><span class="ico">▤</span> حساباتي</button><button data-page="inventory" onclick="go('inventory',this)"><span class="ico">▦</span> مخزون</button><button data-page="invoice" onclick="go('invoice',this)"><span class="ico">🧾</span> إضافة فاتورة</button><button data-page="credit" onclick="go('credit',this)"><span class="ico">◷</span> الفواتير الأجل</button><button data-page="returns" onclick="go('returns',this)"><span class="ico">↩</span> إضافة مرتجع</button><button data-page="market" onclick="go('market',this)"><span class="ico">▥</span> البورصة</button><button data-page="paint" onclick="go('paint',this)"><span class="ico">🎨</span> بورصة الدهانات</button><button data-page="building" onclick="go('building',this)"><span class="ico">🧱</span> بورصة الموان</button>
@@ -25,8 +26,12 @@ main{padding:25px;min-width:0;max-width:1500px;width:100%;margin:auto}.page-head
 <div id="modalRoot"></div><div id="toast" class="toast"></div>
 <script>
 const KEY='paint_exchange_demo_v1';
+const SUPABASE_URL='https://olglklipxlypkfwurgpv.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_agwDoQrmhM8aU1CDacvVTw_xhvELMuF';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let cloudSaveTimer=null, cloudReady=false;
 const initial={
- users:[{id:1,name:'مدير التطبيق',email:'mgoboushi@gmail.com',phone:'',address:'',password:'11111111',from:'2026-01-01',to:'2030-12-31',role:'admin',active:true}],
+ users:[],
  companies:[
  {id:1,name:'جوتن',type:'paint',logo:'J',products:[{id:11,name:'دهان داخلي مط',unit:'جالون',price:950,updated:'اليوم'}]},
  {id:2,name:'سايبس',type:'paint',logo:'S',products:[{id:21,name:'بلاستيك داخلي',unit:'جالون',price:620,updated:'اليوم'}]},
@@ -40,14 +45,78 @@ const initial={
 };
 let db=loadDB(), current=null, currentPage='home', selectedCompany=null;
 function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(initial));d.transactions ||= [];d.transactions.forEach(t=>{if(t.kind==='قبض')t.kind='تحصيل'});d.inventory ||= [];d.invoices ||= [];d.returns ||= [];return d}catch(e){return JSON.parse(JSON.stringify(initial))}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ if(!cloudReady||!current)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(async()=>{
+  try{
+   let payload,scope_key,owner_id;
+   if(isAdmin()){
+    scope_key='platform';owner_id=null;payload={companies:db.companies,content:db.content};
+   }else{
+    scope_key=current.id;owner_id=current.id;payload={transactions:db.transactions,inventory:db.inventory,invoices:db.invoices,returns:db.returns};
+   }
+   const {error}=await sb.from('app_state').upsert({scope_key,owner_id,payload,updated_at:new Date().toISOString()},{onConflict:'scope_key'});
+   if(error)throw error;
+   toast('تم حفظ البيانات على السحابة');
+  }catch(err){console.error(err);toast('تعذر الحفظ السحابي: '+(err.message||'راجع الاتصال والصلاحيات'));}
+ },450);
+}
+async function loadCloudState(user,profile){
+ cloudReady=false;
+ let base=JSON.parse(JSON.stringify(initial));
+ const {data:platform,error:pe}=await sb.from('app_state').select('payload').eq('scope_key','platform').maybeSingle();
+ if(pe)throw pe;
+ if(platform?.payload){base.companies=platform.payload.companies||base.companies;base.content=platform.payload.content||base.content;}
+ else if(profile.role==='admin'){
+  const {error}=await sb.from('app_state').upsert({scope_key:'platform',owner_id:null,payload:{companies:base.companies,content:base.content}},{onConflict:'scope_key'});
+  if(error)throw error;
+ }
+ if(profile.role==='admin'){
+  const {data:profiles,error}=await sb.from('profiles').select('*').order('created_at',{ascending:true});
+  // created_at is optional on this schema; retry without ordering if the column is absent.
+  let list=profiles;
+  if(error){const retry=await sb.from('profiles').select('*');if(retry.error)throw retry.error;list=retry.data;}
+  base.users=(list||[]).map(profileToUser);
+  base.transactions=[];base.inventory=[];base.invoices=[];base.returns=[];
+ }else{
+  const {data:own,error}=await sb.from('app_state').select('payload').eq('scope_key',user.id).maybeSingle();
+  if(error)throw error;
+  const personal=own?.payload||{};
+  base.users=[profileToUser(profile)];
+  base.transactions=personal.transactions||[];base.inventory=personal.inventory||[];base.invoices=personal.invoices||[];base.returns=personal.returns||[];
+ }
+ db=base;current=profileToUser(profile);cloudReady=true;localStorage.setItem(KEY,JSON.stringify(db));
+}
+function profileToUser(p){return {id:p.id,name:p.name,email:p.email,phone:p.phone||'',address:p.address||'',role:p.role,active:p.active,from:p.license_from,to:p.license_to};}
+async function registerCustomer(){
+ const name=prompt('اسم المعرض أو النشاط التجاري:');if(!name?.trim())return;
+ const email=prompt('البريد الإلكتروني الذي ستستخدمه لتسجيل الدخول:');if(!email?.trim())return;
+ const password=prompt('أنشئ كلمة مرور لا تقل عن 8 أحرف:');if(!password||password.length<8){toast('كلمة المرور يجب ألا تقل عن 8 أحرف');return;}
+ const {data,error}=await sb.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{name:name.trim()}}});
+ if(error){toast(error.message);return;}
+ toast(data.session?'تم إنشاء الحساب. انتظر موافقة المدير وتفعيل الترخيص.':'تم إرسال رسالة تأكيد البريد إن كان التأكيد مفعلاً. بعد التأكيد انتظر تفعيل المدير.');
+}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function money(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م'}
 function isAdmin(){return current?.role==='admin'}
-function login(e){e.preventDefault();let email=document.getElementById('loginEmail').value.trim().toLowerCase(),pass=document.getElementById('loginPass').value;let u=db.users.find(x=>x.email.toLowerCase()===email&&x.password===pass);if(!u){toast('البريد الإلكتروني أو كلمة المرور غير صحيحة');return}if(u.role!=='admin'&&(!u.active||new Date(u.to+'T23:59:59')<new Date())){toast('انتهت صلاحية الحساب. يرجى التواصل مع الدعم الفني');return}current=u;enterApp()}
+async function login(e){
+ e.preventDefault();const email=document.getElementById('loginEmail').value.trim().toLowerCase(),pass=document.getElementById('loginPass').value;
+ const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent='جارٍ تسجيل الدخول...';}
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;
+  const {data:profile,error:pe}=await sb.from('profiles').select('*').eq('id',data.user.id).maybeSingle();if(pe)throw pe;
+  if(!profile)throw new Error('لم يتم إنشاء ملف الحساب. تواصل مع مدير المنصة.');
+  if(profile.role!=='admin'&&(!profile.active||new Date(profile.license_to+'T23:59:59')<new Date())){await sb.auth.signOut();throw new Error('الحساب غير مفعل أو انتهى الترخيص. يرجى التواصل مع مدير المنصة.');}
+  await loadCloudState(data.user,profile);enterApp();
+ }catch(err){toast(err.message||'تعذر تسجيل الدخول');}
+ finally{if(btn){btn.disabled=false;btn.textContent='تسجيل الدخول';}}
+}
 function enterApp(){document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('headerUser').textContent=current.name;document.getElementById('logoutBtn').classList.remove('hidden');document.getElementById('sideName').textContent=current.name;document.getElementById('sideMeta').textContent=isAdmin()?'مدير النظام':'معرض تجاري';document.querySelectorAll('.admin-only').forEach(x=>x.classList.toggle('hidden',!isAdmin()));go('home')}
-function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('headerUser').textContent='زائر'}
-function forgotPassword(){let email=prompt('اكتب بريدك الإلكتروني المسجل:');if(!email)return;let u=db.users.find(x=>x.email.toLowerCase()===email.trim().toLowerCase());if(!u){toast('إذا كان البريد مسجلاً فستصلك تعليمات الاستعادة');return}toast('الاستعادة بالبريد تتطلب ربط Supabase Auth. هذه النسخة لا ترسل رسائل فعلية.')}
+async function logout(){cloudReady=false;await sb.auth.signOut();current=null;document.getElementById('app').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('headerUser').textContent='زائر'}
+async function forgotPassword(){let email=prompt('اكتب بريدك الإلكتروني المسجل:');if(!email)return;const {error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:location.href});toast(error?error.message:'إذا كان البريد مسجلاً فستصلك رسالة استعادة كلمة المرور.');}
+sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){setTimeout(async()=>{const password=prompt('أدخل كلمة المرور الجديدة (8 أحرف على الأقل):');if(!password||password.length<8){toast('كلمة المرور يجب ألا تقل عن 8 أحرف');return;}const {error}=await sb.auth.updateUser({password});toast(error?error.message:'تم تحديث كلمة المرور بنجاح.');},0);}});
 function toggleMenu(){document.getElementById('layout').classList.toggle('menu-open')}
 function go(page,btn){if(!current)return;if(!isAdmin()&&['customers','products','content','settings'].includes(page)){page='home'}currentPage=page;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('layout').classList.remove('menu-open');render()}
 function head(title,sub='',right=''){return `<div class="page-head"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`}
@@ -80,10 +149,10 @@ function saveReturn(){let invoiceId=Number(document.getElementById('rtInvoice').
 function openInvoice(id){let inv=db.invoices.find(x=>x.id===id);if(!inv)return;let lines=inv.lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty} ${esc(x.unit||'')}</td><td>${money(x.price)}</td><td>${money(x.total)}</td></tr>`).join('');let html=`<div dir="rtl" style="font-family:Tahoma,Arial;color:#172b3d;padding:24px"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #183753;padding-bottom:12px"><div><h1 style="margin:0">بورصة الدهانات</h1><p>فاتورة مبيعات</p></div><div>رقم الفاتورة: ${inv.id}<br>التاريخ: ${inv.date}<br>طريقة الدفع: ${inv.payment}</div></div><p><b>العميل:</b> ${esc(inv.customer)}　 <b>الهاتف:</b> ${esc(inv.phone)}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="9"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${lines}</tbody></table><h2 style="text-align:left">الإجمالي: ${money(inv.total)}</h2><p>حالة الدفع: ${inv.payment==='نقدي'?'مدفوع نقداً':'آجل'}</p></div>`;showModal('فاتورة رقم '+inv.id,`<div id="invoicePreview">${html}</div><div class="actions" style="margin-top:15px"><button class="btn" onclick="printInvoice(${inv.id})">حفظ PDF / طباعة</button><button class="btn success" onclick="shareInvoice(${inv.id})">مشاركة واتساب</button></div><p class="sub">لحفظها PDF اختر Save as PDF من نافذة الطباعة. مشاركة واتساب ترسل ملخص الفاتورة.</p>`)}
 function printInvoice(id){let inv=db.invoices.find(x=>x.id===id);let w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة الفاتورة');return}let rows=inv.lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty} ${esc(x.unit||'')}</td><td>${money(x.price)}</td><td>${money(x.total)}</td></tr>`).join('');w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة ${id}</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#172b3d}h1{color:#183753}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #ccd5dc;padding:10px;text-align:right}th{background:#edf3f8}.total{text-align:left;margin-top:25px;font-size:22px}</style><h1>بورصة الدهانات</h1><h2>فاتورة مبيعات</h2><p>رقم الفاتورة: ${id}　 التاريخ: ${inv.date}</p><p>العميل: ${esc(inv.customer)}　 الهاتف: ${esc(inv.phone)}</p><p>طريقة الدفع: ${inv.payment}</p><table><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table><div class="total">الإجمالي: ${money(inv.total)}</div><script>window.onload=()=>window.print()<\/script></html>`);w.document.close()}
 function shareInvoice(id){let x=db.invoices.find(a=>a.id===id),msg=`فاتورة بورصة الدهانات رقم ${x.id}\nالعميل: ${x.customer}\nالتاريخ: ${x.date}\nالإجمالي: ${money(x.total)}\nطريقة الدفع: ${x.payment}\nتفاصيل الأصناف: ${x.lines.map(l=>l.name+' × '+l.qty+' = '+money(l.total)).join(' | ')}`;window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
-function customersPage(){let users=db.users.filter(x=>x.role!=='admin');return `${head('إدارة العملاء والتراخيص','إضافة وتعديل حسابات المعارض وتحديد مدة الترخيص','<button class="btn gold" onclick="customerModal()">＋ إضافة عميل</button>')}<div class="table-wrap"><table><thead><tr><th>المعرض</th><th>الهاتف</th><th>البريد</th><th>بداية الترخيص</th><th>نهاية الترخيص</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${esc(u.email)}</td><td>${u.from}</td><td>${u.to}</td><td>${new Date(u.to+'T23:59:59')>=new Date()&&u.active?'<span class="tag green">فعال</span>':'<span class="tag red">مجمد</span>'}</td><td><div class="actions"><button class="btn light sm" onclick="customerModal(${u.id})">تعديل</button><button class="btn danger sm" onclick="deleteCustomer(${u.id})">حذف</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا يوجد عملاء بعد</td></tr>'}</tbody></table></div>`}
-function customerModal(id){let u=db.users.find(x=>x.id===id)||{name:'',email:'',phone:'',address:'',password:'',from:new Date().toISOString().slice(0,10),to:'2027-12-31',active:true};showModal(id?'تعديل بيانات العميل':'إضافة عميل',`<form onsubmit="saveCustomer(event,${id||0})"><div class="form-grid"><div class="field"><label>اسم المعرض</label><input id="cuName" required value="${attr(u.name)}"></div><div class="field"><label>رقم التليفون</label><input id="cuPhone" value="${attr(u.phone)}"></div><div class="field"><label>العنوان</label><input id="cuAddress" value="${attr(u.address)}"></div><div class="field"><label>البريد الإلكتروني</label><input id="cuEmail" type="email" required value="${attr(u.email)}"></div><div class="field"><label>كلمة المرور ${id?'(اتركها كما هي إذا لم ترد تغييرها)':''}</label><input id="cuPass" type="password" ${id?'':'required'}></div><div class="field"><label>بداية الترخيص</label><input id="cuFrom" type="date" required value="${u.from}"></div><div class="field"><label>نهاية الترخيص</label><input id="cuTo" type="date" required value="${u.to}"></div><div class="field"><label>حالة الحساب</label><select id="cuActive"><option value="true" ${u.active?'selected':''}>مفعل</option><option value="false" ${!u.active?'selected':''}>مجمد</option></select></div></div><button class="btn" type="submit">حفظ بيانات العميل</button></form>`)}
-function saveCustomer(e,id){e.preventDefault();let u=db.users.find(x=>x.id===id);let email=document.getElementById('cuEmail').value.trim().toLowerCase();if(db.users.some(x=>x.email.toLowerCase()===email&&x.id!==id)){toast('البريد الإلكتروني مستخدم بالفعل');return}let data={name:document.getElementById('cuName').value.trim(),phone:document.getElementById('cuPhone').value,address:document.getElementById('cuAddress').value,email,from:document.getElementById('cuFrom').value,to:document.getElementById('cuTo').value,active:document.getElementById('cuActive').value==='true'};if(data.to<data.from){toast('تاريخ نهاية الترخيص يجب أن يكون بعد بدايته');return}if(u){Object.assign(u,data);let p=document.getElementById('cuPass').value;if(p)u.password=p}else db.users.push({id:Date.now(),...data,password:document.getElementById('cuPass').value,role:'customer'});save();closeModal();render();toast('تم حفظ بيانات العميل')}
-function deleteCustomer(id){if(!confirm('هل تريد حذف حساب العميل؟'))return;db.users=db.users.filter(x=>x.id!==id);save();render()}
+function customersPage(){let users=db.users.filter(x=>x.role!=='admin');return `${head('إدارة العملاء والتراخيص','إدارة حسابات المعارض التي أنشأت حساباً من شاشة الدخول','<button class="btn gold" onclick="customerModal()">＋ طريقة إضافة عميل</button>')}<div class="notice">ينشئ العميل حسابه بنفسه من شاشة الدخول، ثم يظهر هنا بصفة غير مفعلة. فعّل الترخيص بعد مراجعة بياناته. كلمات المرور لا يطّلع عليها المدير ولا تُخزّن داخل التطبيق.</div><div class="table-wrap"><table><thead><tr><th>المعرض</th><th>الهاتف</th><th>البريد</th><th>بداية الترخيص</th><th>نهاية الترخيص</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${esc(u.email)}</td><td>${u.from||'—'}</td><td>${u.to||'—'}</td><td>${new Date((u.to||'2000-01-01')+'T23:59:59')>=new Date()&&u.active?'<span class="tag green">فعال</span>':'<span class="tag red">غير مفعل / مجمد</span>'}</td><td><div class="actions"><button class="btn light sm" onclick="customerModal('${u.id}')">تعديل الترخيص</button><button class="btn danger sm" onclick="deleteCustomer('${u.id}')">تجميد</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا يوجد عملاء بعد</td></tr>'}</tbody></table></div>`}
+function customerModal(id){if(!id){showModal('إضافة عميل جديد',`<p>لإنشاء حساب جديد، اطلب من صاحب المعرض الضغط على «إنشاء حساب معرض جديد» في شاشة الدخول وتأكيد بريده الإلكتروني. سيظهر الحساب هنا تلقائياً بحالة غير مفعلة، ثم يمكنك تحديد الترخيص وتفعيله.</p>`);return;}let u=db.users.find(x=>x.id===id);if(!u)return;showModal('تعديل بيانات وترخيص العميل',`<form onsubmit="saveCustomer(event,'${id}')"><div class="form-grid"><div class="field"><label>اسم المعرض</label><input id="cuName" required value="${attr(u.name)}"></div><div class="field"><label>رقم التليفون</label><input id="cuPhone" value="${attr(u.phone)}"></div><div class="field"><label>العنوان</label><input id="cuAddress" value="${attr(u.address)}"></div><div class="field"><label>البريد الإلكتروني</label><input value="${attr(u.email)}" disabled></div><div class="field"><label>بداية الترخيص</label><input id="cuFrom" type="date" required value="${u.from||''}"></div><div class="field"><label>نهاية الترخيص</label><input id="cuTo" type="date" required value="${u.to||''}"></div><div class="field"><label>حالة الحساب</label><select id="cuActive"><option value="true" ${u.active?'selected':''}>مفعل</option><option value="false" ${!u.active?'selected':''}>مجمد</option></select></div></div><button class="btn" type="submit">حفظ بيانات العميل</button></form>`)}
+async function saveCustomer(e,id){e.preventDefault();let data={name:document.getElementById('cuName').value.trim(),phone:document.getElementById('cuPhone').value,address:document.getElementById('cuAddress').value,license_from:document.getElementById('cuFrom').value,license_to:document.getElementById('cuTo').value,active:document.getElementById('cuActive').value==='true'};if(data.license_to<data.license_from){toast('تاريخ نهاية الترخيص يجب أن يكون بعد بدايته');return}const {error}=await sb.from('profiles').update(data).eq('id',id);if(error){toast(error.message);return}let u=db.users.find(x=>x.id===id);if(u)Object.assign(u,{name:data.name,phone:data.phone,address:data.address,from:data.license_from,to:data.license_to,active:data.active});closeModal();render();toast('تم تحديث الترخيص وبيانات العميل')}
+async function deleteCustomer(id){if(!confirm('سيتم تجميد الحساب ومنعه من الدخول، دون حذف بياناته. هل تريد المتابعة؟'))return;const {error}=await sb.from('profiles').update({active:false}).eq('id',id);if(error){toast(error.message);return}let u=db.users.find(x=>x.id===id);if(u)u.active=false;render();toast('تم تجميد حساب العميل')}
 function productsPage(){return `${head('إدارة الشركات والأسعار','إضافة الشركات والمنتجات وتحديث الأسعار في البورصة','<button class="btn gold" onclick="companyModal()">＋ إضافة شركة</button>')}<div class="table-wrap"><table><thead><tr><th>الشركة</th><th>القسم</th><th>عدد الأصناف</th><th>إدارة</th></tr></thead><tbody>${db.companies.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.type==='paint'?'دهانات':'موان'}</td><td>${c.products.length}</td><td><div class="actions"><button class="btn light sm" onclick="companyModal(${c.id})">تعديل الشركة</button><button class="btn blue sm" onclick="productModal(${c.id})">＋ صنف / سعر</button><button class="btn danger sm" onclick="deleteCompany(${c.id})">حذف</button></div></td></tr>`).join('')}</tbody></table></div><div class="section"><h2>الأصناف والأسعار</h2>${db.companies.map(c=>`<div class="card" style="margin-bottom:12px"><b>${esc(c.name)}</b><div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>السعر</th><th>إجراء</th></tr></thead><tbody>${c.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.unit)}</td><td>${money(p.price)}</td><td><button class="btn light sm" onclick="productModal(${c.id},${p.id})">تعديل</button> <button class="btn danger sm" onclick="deleteProduct(${c.id},${p.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4">لا أصناف</td></tr>'}</tbody></table></div></div>`).join('')}</div>`}
 function companyModal(id){let c=db.companies.find(x=>x.id===id)||{name:'',logo:'',type:'paint'};showModal(id?'تعديل شركة':'إضافة شركة',`<form onsubmit="saveCompany(event,${id||0})"><div class="field"><label>اسم الشركة</label><input id="coName" required value="${attr(c.name)}"></div><div class="form-grid"><div class="field"><label>اختصار / شعار نصي</label><input id="coLogo" value="${attr(c.logo)}" maxlength="4"></div><div class="field"><label>القسم</label><select id="coType"><option value="paint" ${c.type==='paint'?'selected':''}>دهانات</option><option value="building" ${c.type==='building'?'selected':''}>موان</option></select></div></div><button class="btn">حفظ</button></form>`)}
 function saveCompany(e,id){e.preventDefault();let d={name:document.getElementById('coName').value,logo:document.getElementById('coLogo').value,type:document.getElementById('coType').value};let c=db.companies.find(x=>x.id===id);if(c)Object.assign(c,d);else db.companies.push({id:Date.now(),...d,products:[]});save();closeModal();render()}
@@ -100,11 +169,6 @@ function showModal(title,body){document.getElementById('modalRoot').innerHTML=`<
 function closeModal(){document.getElementById('modalRoot').innerHTML=''}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function attr(s){return esc(s).replace(/`/g,'&#96;')}
-if(localStorage.getItem(KEY)){db=loadDB()}else save();
-// Ensure the requested administrator credentials are synchronized even when
-// this browser already contains an older locally saved database.
-let adminUser=db.users.find(u=>u.role==='admin');
-if(adminUser){adminUser.email='mgoboushi@gmail.com';adminUser.password='11111111';adminUser.active=true;}
-else{db.users.unshift({id:1,name:'مدير التطبيق',email:'mgoboushi@gmail.com',phone:'',address:'',password:'11111111',from:'2026-01-01',to:'2030-12-31',role:'admin',active:true});}
-save();
+if(localStorage.getItem(KEY)){db=loadDB()}else db=JSON.parse(JSON.stringify(initial));
+// Cloud data is loaded only after a successful Supabase authentication.
 </script></body></html>
