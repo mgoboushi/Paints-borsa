@@ -223,14 +223,15 @@ function openCompany(id){
   <td>${esc(p.category||'—')}</td><td>${esc(p.brand||'—')}</td><td>${esc(p.code||'—')}</td>
   <td><b>${esc(p.name||p.color||'—')}</b>${p.color&&p.color!==p.name?`<div class="muted">${esc(p.color)}</div>`:''}</td>
   <td>${esc(p.description||'—')}</td><td>${esc(p.unit||'—')}</td><td><b>${money(p.price)}</b></td>
+  ${c.type==='paint'?`<td><b class="vat-price">${money(Number(p.price||0)*1.14)}</b></td>`:''}
   <td>${esc(p.note||p.updated||'—')}</td>
   ${admin?`<td><div class="actions"><button class="btn light sm" onclick="productModal(${c.id},${p.id})">تعديل</button><button class="btn danger sm" onclick="deleteProduct(${c.id},${p.id})">حذف</button></div></td>`:''}
  </tr>`).join('');
  let back=c.type==='paint'?'paint':'building';
  let tools=admin?`<button class="btn gold" onclick="productModal(${c.id})">＋ إضافة صنف</button>`:'';
  document.getElementById('main').innerHTML=`${head(c.name, 'قائمة المنتجات والأسعار المسجلة', `${tools}<button class="btn light" onclick="go('${back}')">رجوع للشركات</button>`)}
- <div class="table-wrap"><table><thead><tr><th>القسم</th><th>العلامة التجارية</th><th>الكود</th><th>الصنف / اللون</th><th>الوصف والتفاصيل</th><th>الوزن / العبوة</th><th>السعر</th><th>ملاحظات القائمة</th>${admin?'<th>إجراءات</th>':''}</tr></thead>
- <tbody>${rows||`<tr><td colspan="${admin?9:8}" class="empty">لا توجد أصناف</td></tr>`}</tbody></table></div>`;
+ <div class="table-wrap"><table><thead><tr><th>القسم</th><th>العلامة التجارية</th><th>الكود</th><th>الصنف / اللون</th><th>الوصف والتفاصيل</th><th>الوزن / العبوة</th><th>السعر</th>${c.type==='paint'?'<th>السعر بعد إضافة 14% ضريبة القيمة المضافة</th>':''}<th>ملاحظات القائمة</th>${admin?'<th>إجراءات</th>':''}</tr></thead>
+ <tbody>${rows||`<tr><td colspan="${(admin?9:8)+(c.type==='paint'?1:0)}" class="empty">لا توجد أصناف</td></tr>`}</tbody></table></div>`;
 }
 function userLocations(){return (db.locations||[]).filter(x=>x.user===current.id)}
 function locationSelect(id='siteSelect',selected=''){let rows=userLocations();return `<select id="${id}" required>${rows.map(x=>`<option value="${attr(x.id)}" ${String(x.id)===String(selected)?'selected':''}>${esc(x.name)} (${esc(x.type||'مخزن')})</option>`).join('')}</select>`}
@@ -332,9 +333,11 @@ function productModal(cid,pid){
  <div class="field"><label>كود الصنف / اللون</label><input id="prCode" value="${attr(p.code||'')}"></div><div class="field"><label>اللون أو التمييز</label><input id="prColor" value="${attr(p.color||'')}"></div></div>
  <div class="field"><label>اسم الصنف</label><input id="prName" required value="${attr(p.name||'')}"></div>
  <div class="field"><label>الوصف والتفاصيل</label><textarea id="prDescription" rows="3">${esc(p.description||'')}</textarea></div>
- <div class="form-grid"><div class="field"><label>الوزن / العبوة</label><input id="prUnit" value="${attr(p.unit||'')}" placeholder="عبوة 0.900 لتر / جالون 3 لتر / شيكارة 20 كجم"></div><div class="field"><label>السعر بالجنيه</label><input id="prPrice" type="number" min="0" step=".01" required value="${p.price??''}"></div></div>
+ <div class="form-grid"><div class="field"><label>الوزن / العبوة</label><input id="prUnit" value="${attr(p.unit||'')}" placeholder="عبوة 0.900 لتر / جالون 3 لتر / شيكارة 20 كجم"></div><div class="field"><label>السعر قبل الضريبة بالجنيه</label><input id="prPrice" type="number" min="0" step=".01" required value="${p.price??''}" oninput="updateProductVatPreview()"></div></div>
+ ${c.type==='paint'?`<div class="field"><label>السعر بعد إضافة 14% ضريبة القيمة المضافة</label><input id="prPriceVat" type="text" readonly value="${money(Number(p.price||0)*1.14)}" style="background:#eef6fb;font-weight:700;color:#123b59"></div>`:''}
  <div class="field"><label>ملاحظات / تاريخ القائمة</label><input id="prNote" value="${attr(p.note||p.updated||'')}"></div><button class="btn">حفظ الصنف</button></form>`)
 }
+function updateProductVatPreview(){const price=Number(document.getElementById('prPrice')?.value||0);const out=document.getElementById('prPriceVat');if(out)out.value=money(price*1.14)}
 function saveProduct(e,cid,pid){
  e.preventDefault();if(!isAdmin()){toast('غير مصرح لك بتعديل الأصناف');return;}
  let c=db.companies.find(x=>x.id===cid);if(!c)return;c.products||=[];
