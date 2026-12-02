@@ -74,6 +74,7 @@ const initial={
  locations:[{id:'main',name:'المخزن الرئيسي',type:'مخزن'}],transactions:[],inventory:[],invoices:[],returns:[],customers:[],suppliers:[],purchases:[],expenses:[],expenseCats:['إيجار','كهرباء ومياه','نقل وشحن','رواتب','صيانة','أخرى'],transfers:[],adjustments:[],stocktakes:[],requiredProducts:[],rewards:[],notifications:[]
 };
 let db=loadDB(), current=null, currentPage='home', selectedCompany=null, accountsSite='all';
+ensureJotunCatalog(db.companies);localStorage.setItem(KEY,JSON.stringify(db));
 function loadDB(){try{let d=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(initial));d.transactions ||= [];d.transactions.forEach(t=>{if(t.kind==='قبض')t.kind='تحصيل'});d.locations ||= [{id:'main',name:'المخزن الرئيسي',type:'مخزن'}];d.inventory ||= [];d.invoices ||= [];d.returns ||= [];for(const k of ['customers','suppliers','purchases','expenses','transfers','adjustments','stocktakes','requiredProducts','rewards','notifications'])d[k] ||= [];d.expenseCats ||= ['إيجار','كهرباء ومياه','نقل وشحن','رواتب','صيانة','أخرى'];return d}catch(e){return JSON.parse(JSON.stringify(initial))}}
 function save(){
  localStorage.setItem(KEY,JSON.stringify(db));
@@ -113,6 +114,79 @@ function ensureEgyColorCatalog(companies){
  return changed;
 }
 
+function ensureJotunCatalog(companies){
+ const seed={id:1,name:'جوتن JOTUN',type:'paint',logo:'JOTUN',products:[
+ {id:11001,name:'فينوماستيك برايمر',category:'دهانات داخلية — معالجات وتجهيز الأسطح',brand:'Jotun',unit:'برايمر مائي',price:578,priceDetails:'9 لتر: 578 ج | 20 لتر: 1,249 ج',description:'برايمر مائي بادئ لتجهيز الأسطح قبل الدهان',note:'قائمة الأسعار المرفقة — الأسعار غير شاملة الضريبة'},
+ {id:11002,name:'بي في ايه برايمر',category:'دهانات داخلية — معالجات وتجهيز الأسطح',brand:'Jotun',unit:'برايمر مائي',price:435,priceDetails:'9 لتر: 435 ج | 20 لتر: 942 ج',description:'برايمر مائي بادئ',note:'قائمة الأسعار المرفقة'},
+ {id:11003,name:'ألكيد رد أندركوت',category:'دهانات — برايمر زيتي',brand:'Jotun',unit:'برايمر زيتي',price:179,priceDetails:'0.75 لتر: 179 ج | 3 لتر: 693 ج | 10 لتر: 2,242 ج',description:'طبقة تأسيس ألكيدية',note:'قائمة الأسعار المرفقة'},
+ {id:11004,name:'بنجالاك ألومنيوم',category:'دهانات — دهانات معدنية',brand:'Jotun',unit:'دهان أعمدة الإنارة والعلامات',price:312,priceDetails:'0.75 لتر: 312 ج | 3 لتر: 1,211 ج | 9 لتر: 3,526 ج',description:'دهان ألومنيوم لأعمدة الإنارة والعلامات',note:'قائمة الأسعار المرفقة'},
+ {id:11005,name:'ستوكو',category:'معاجين وتجهيز أسطح',brand:'Jotun',unit:'معجون ذو أساس مائي',price:132,priceDetails:'2.7 كجم: 132 ج | 15 كجم: 397 ج | 20 لتر: 924 ج',description:'معجون ذو أساس مائي',note:'قائمة الأسعار المرفقة'},
+ {id:11006,name:'بريفيكس',category:'معاجين وتجهيز أسطح',brand:'Jotun',unit:'معجون ذو أساس مائي',price:276,priceDetails:'14 كجم: 276 ج | 18 لتر: 644 ج',description:'معجون ذو أساس مائي',note:'قائمة الأسعار المرفقة'},
+ {id:11007,name:'جوليفكس — أبيض',category:'دهانات داخلية — دهانات بلاستيك',brand:'Jotun',unit:'دهان بلاستيك — طبقة نهائية',price:728,priceDetails:'9 لتر: 728 ج | 20 لتر: 1,568 ج',description:'دهانات بلاستيك — طبقة نهائية',note:'قائمة الأسعار المرفقة'},
+ {id:11008,name:'ديوروسان أكشن برايمر',category:'دهانات داخلية — برايمر',brand:'Jotun',unit:'برايمر أبيض (جديد)',price:350,priceDetails:'2.5 لتر: 350 ج | 9 لتر: 1,224 ج',description:'برايمر أبيض',note:'قائمة الأسعار المرفقة'},
+ {id:11009,name:'ديوروسان أكشن مط — أبيض',category:'دهانات داخلية',brand:'Jotun',unit:'دهان داخلي مط',price:125,priceDetails:'0.9 لتر: 125 ج | 2.7 لتر: 367 ج | 9 لتر: 1,191 ج',description:'أبيض؛ أساسات التلوين: A (125 / 367 / 1,191 ج)، C (112 / 323 / 1,048 ج)، D (99 / 286 / 927 ج) حسب حجم 0.9 / 2.7 / 9 لتر',note:'قائمة الأسعار المرفقة'},
+ {id:11010,name:'ديوروسان أكشن سيمي جلوسي — أبيض',category:'دهانات داخلية',brand:'Jotun',unit:'دهان داخلي نصف لامع',price:557,priceDetails:'3 لتر: 557 ج | 9 لتر: 1,620 ج',description:'أبيض؛ أساسات التلوين 0.9 / 2.7 / 9 لتر: A (166 / 489 / 1,556 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11011,name:'ديوروسان داخلي سيلك — أبيض',category:'دهانات داخلية',brand:'Jotun',unit:'دهان داخلي حريري',price:396,priceDetails:'2.25 لتر: 396 ج | 9 لتر: 1,387 ج',description:'أبيض؛ أساسات التلوين 0.9 / 2.7 / 9 لتر: A (405 / 1,307 ج للعبوتين 0.9 و2.7 لتر)',note:'قائمة الأسعار المرفقة'},
+ {id:11012,name:'ديوروسان داخلي مط — أبيض',category:'دهانات داخلية',brand:'Jotun',unit:'دهان داخلي مط',price:265,priceDetails:'2.5 لتر: 265 ج | 9 لتر: 925 ج',description:'أبيض؛ أساسات التلوين 0.9 / 2.7 / 9 لتر: A (405 / 1,307 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11013,name:'ديوروسان إنامل مط — أبيض',category:'دهانات إنامل',brand:'Jotun',unit:'إنامل مط',price:228,priceDetails:'0.7 لتر: 228 ج | 2.15 لتر: 685 ج | 9 لتر: 2,866 ج',description:'دهان إنامل مط',note:'قائمة الأسعار المرفقة'},
+ {id:11014,name:'ديوروسان إنامل جلوس — أبيض',category:'دهانات إنامل',brand:'Jotun',unit:'إنامل لامع',price:289,priceDetails:'0.7 لتر: 289 ج | 2.1 لتر: 845 ج',description:'دهان إنامل لامع؛ أساسات التلوين A/B/C: 0.9 / 2.7 / 9 لتر (347 / 1,009 / 3,268 ج) و(309 / 905 ج) و(283 / 827 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11015,name:'فينوماستيك بيتي مطفي غني — أبيض',category:'دهانات داخلية — فينوماستيك',brand:'Jotun',unit:'دهان مطفي غني',price:817,priceDetails:'3 لتر: 817 ج | 9 لتر: 2,381 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (245 / 713 / 2,305 ج)، B (236 / 686 / 2,221 ج)، C (223 / 648 / 2,095 ج)، Y (299 / 867 / 2,807 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11016,name:'فينوماستيك بيتي ناعم حريري سيلك — أبيض',category:'دهانات داخلية — فينوماستيك',brand:'Jotun',unit:'دهان حريري',price:811,priceDetails:'3 لتر: 811 ج | 9 لتر: 2,359 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (247 / 721 / 2,333 ج)، B (238 / 693 / 2,243 ج)، C (224 / 651 / 2,109 ج)، Y (337 / 982 / 3,181 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11017,name:'فينوماستيك ألوان ناصعة إيميلشن مط — أبيض',category:'دهانات داخلية — فينوماستيك',brand:'Jotun',unit:'دهان إيميلشن مط',price:654,priceDetails:'3 لتر: 654 ج | 9 لتر: 1,903 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (202 / 586 / 1,895 ج)، B (194 / 563 / 1,820 ج)، C (180 / 528 / 1,705 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11018,name:'فينوماستيك ألوان ناصعة إيميلشن سيمي جلوس — أبيض',category:'دهانات داخلية — فينوماستيك',brand:'Jotun',unit:'دهان نصف لامع',price:783,priceDetails:'3 لتر: 783 ج | 9 لتر: 2,279 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (239 / 696 / 2,249 ج)، B (230 / 668 / 2,165 ج)، C (217 / 629 / 2,039 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11019,name:'فينوماستيك مذهل — أبيض',category:'دهانات داخلية — فينوماستيك',brand:'Jotun',unit:'دهان داخلي',price:1024,priceDetails:'2.5 لتر: 1,024 ج | 8 لتر: 3,166 ج',description:'أساسات التلوين 0.9 / 2.7 / 8.1 لتر: A (388 / 1,012 / 2,901 ج)، B (316 / 922 / 2,637 ج)، C (285 / 829 / 2,372 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11020,name:'فينوماستيك مذهل راقي — أبيض',category:'دهانات داخلية — فينوماستيك',brand:'Jotun',unit:'دهان داخلي',price:1004,priceDetails:'2.5 لتر: 1,004 ج | 8 لتر: 3,102 ج',description:'أساسات التلوين 0.9 / 2.7 / 8.1 لتر: A (377 / 992 / 2,845 ج)، B (309 / 902 / 2,585 ج)، C (277 / 815 / 2,372 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11021,name:'فينوماستيك إنامل مط — أبيض',category:'دهانات إنامل',brand:'Jotun',unit:'إنامل مط',price:434,priceDetails:'0.9 لتر: 434 ج | 3 لتر: 1,262 ج | 9 لتر: 4,088 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (388 / 1,127 / 3,650 ج)، B (376 / 1,093 / 3,540 ج)، C (365 / 1,060 / 3,433 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11022,name:'فينوماستيك إنامل سيمي جلوس — أبيض',category:'دهانات إنامل',brand:'Jotun',unit:'إنامل نصف لامع',price:459,priceDetails:'0.9 لتر: 459 ج | 3 لتر: 1,338 ج | 9 لتر: 4,330 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (410 / 1,195 / 3,866 ج)، B (398 / 1,159 / 3,750 ج)، C (383 / 1,124 / 3,638 ج)، Y (386 / 1,204 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11023,name:'فينوماستيك إنامل جلوس — أبيض',category:'دهانات إنامل',brand:'Jotun',unit:'إنامل لامع',price:480,priceDetails:'0.9 لتر: 480 ج | 3 لتر: 1,398 ج | 9 لتر: 4,076 ج',description:'أساسات التلوين 0.9 / 2.7 / 9 لتر: A (427 / 1,241 / 4,016 ج)، B (414 / 1,207 / 3,909 ج)',note:'قائمة الأسعار المرفقة'},
+ {id:11024,name:'تصميمات ليدي جليز',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'مظهر ذو لمسة لمعان عصرية',price:229,priceDetails:'0.45 لتر: 229 ج — أساس C',description:'تشطيب ديكوري بلمسة لمعان عصرية',note:'قائمة الأسعار المرفقة'},
+ {id:11025,name:'تصميمات ليدي بيرل',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'مظهر لؤلؤي أنيق',price:626,priceDetails:'0.9 لتر: 626 ج | 2.7 لتر: 1,824 ج — أساس C',description:'تشطيب لؤلؤي أنيق',note:'قائمة الأسعار المرفقة'},
+ {id:11026,name:'تصميمات ليدي ستوكو أنتيكا',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'مظهر أثري راقٍ',price:243,priceDetails:'1.4 كجم: 243 ج | 4.2 كجم: 687 ج | 14 كجم: 2,286 ج — أساس C',description:'تشطيب ديكوري بمظهر أثري',note:'قائمة الأسعار المرفقة'},
+ {id:11027,name:'ليدي ديزاين رومانو — أبيض',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'مظهر كلاسيكي روماني',price:654,priceDetails:'4 لتر: 654 ج | 10 لتر: 1,588 ج',description:'أساسات التلوين B: 626 / 1,522 ج، C: 599 / 1,452 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11028,name:'تصميمات ليدي رويال',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'ملمس مخملي',price:905,priceDetails:'0.9 لتر: 905 ج | 2.7 لتر: 2,652 ج — أساس C',description:'تشطيب ديكوري مخملي ناعم',note:'قائمة الأسعار المرفقة'},
+ {id:11029,name:'تصميمات ليدي ميتلك ساند',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'مظهر بلمسات معدنية',price:889,priceDetails:'0.9 لتر: 889 ج — أساس C',description:'تشطيب ديكوري معدني',note:'قائمة الأسعار المرفقة'},
+ {id:11030,name:'تصميمات ليدي لمسة شامواه',category:'دهانات ديكورية داخلية',brand:'Jotun Lady Design',unit:'تصميم الشامواه الناعم',price:1246,priceDetails:'0.9 لتر: 1,246 ج | 2.7 لتر: 3,631 ج',description:'تشطيب ديكوري بملمس الشامواه',note:'قائمة الأسعار المرفقة'},
+ {id:11031,name:'جوتن بنتريتنج سيلر',category:'دهانات خارجية — برايمر',brand:'Jotun',unit:'برايمر ذو أساس مذيب',price:286,priceDetails:'0.9 لتر: 286 ج | 3 لتر: 879 ج | 20 لتر: 5,580 ج',description:'برايمر للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11032,name:'جوتاشيلد ألكالي ريزستانت برايمر',category:'دهانات خارجية — برايمر',brand:'Jotun',unit:'برايمر مائي للأسطح الخارجية',price:877,priceDetails:'10 لتر: 877 ج | 20 لتر: 1,703 ج',description:'برايمر مقاوم للقلوية للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11033,name:'جوتن بلوك فيلر',category:'دهانات خارجية — معجون',brand:'Jotun',unit:'معجون مخصص لتجهيز الأسطح الخارجية',price:479,priceDetails:'15 كجم: 479 ج | 20 كجم: 1,094 ج',description:'معجون تجهيز للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11034,name:'كراك فيكس',category:'دهانات خارجية — معالجة شروخ',brand:'Jotun',unit:'معجون شروخ مطاطي',price:193,priceDetails:'1 لتر: 193 ج | 3 لتر: 570 ج',description:'معجون لمعالجة الشروخ',note:'قائمة الأسعار المرفقة'},
+ {id:11035,name:'جوتن تكسو كمبوند',category:'دهانات خارجية — زخرفية',brand:'Jotun',unit:'طبقة زخرفية قابلة للرش — أبيض',price:598,priceDetails:'9 لتر: 598 ج | 20 لتر: 1,290 ج',description:'طبقة زخرفية للأسطح الخارجية قابلة للرش',note:'قائمة الأسعار المرفقة'},
+ {id:11036,name:'إيزي كوت بلس مط — أبيض',category:'دهانات خارجية — إيزي كوت',brand:'Jotun Easycoat',unit:'دهان أبيض',price:1209,priceDetails:'9 لتر: 1,209 ج',description:'أساسات التلوين A: 0.9 لتر 126 ج / 9 لتر 1,177 ج؛ C: 120 ج / 1,143 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11037,name:'إيزي كوت بلس سيلك — أبيض',category:'دهانات خارجية — إيزي كوت',brand:'Jotun Easycoat',unit:'دهان مائي ناعم للأسطح الخارجية',price:1455,priceDetails:'10 لتر: 1,455 ج',description:'أساسات التلوين A: 0.9 لتر 145 ج / 9 لتر 1,418 ج؛ C: 144 ج / 1,391 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11038,name:'إيزي كوت بروتكس فاين — أبيض',category:'دهانات خارجية زخرفية',brand:'Jotun Easycoat',unit:'دهان زخرفي — ألوان خاصة',price:1900,priceDetails:'20 لتر أبيض: 1,900 ج | ألوان خاصة: 2,052 ج',description:'دهان مائي زخرفي للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11039,name:'إيزي كوت فينوتكس — أبيض',category:'دهانات خارجية زخرفية',brand:'Jotun Easycoat',unit:'دهان زخرفي',price:1180,priceDetails:'10 لتر: 1,180 ج',description:'أساسات التلوين A: 9 لتر 1,136 ج؛ B: 9 لتر 1,032 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11040,name:'إيزي كوت ميديم تكس',category:'دهانات خارجية زخرفية',brand:'Jotun Easycoat',unit:'دهان زخرفي',price:2108,priceDetails:'20 لتر أبيض: 2,108 ج | ألوان جاهزة: 2,108 ج | ألوان خاصة: 2,276 ج',description:'دهان زخرفي متوسط الملمس',note:'قائمة الأسعار المرفقة'},
+ {id:11041,name:'إيزي كوت هيفيتكس',category:'دهانات خارجية زخرفية',brand:'Jotun Easycoat',unit:'دهان زخرفي',price:1791,priceDetails:'10 لتر: 922 ج | 20 لتر: 1,791 ج أبيض؛ ألوان خاصة: 996 / 1,935 ج',description:'دهان زخرفي للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11042,name:'إيزي كوت بروفيل ديكور',category:'دهانات خارجية زخرفية',brand:'Jotun Easycoat',unit:'دهان زخرفي',price:1925,priceDetails:'10 لتر: 1,038 ج | 20 لتر: 1,925 ج أبيض؛ ألوان خاصة: 1,121 / 2,079 ج',description:'دهان زخرفي للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11043,name:'جوتاشيلد كافنا',category:'دهانات خارجية — جوتاشيلد',brand:'Jotun Jotashield',unit:'دهان أبيض',price:1995,priceDetails:'10 لتر: 1,995 ج',description:'أساسات التلوين B: 2.7 لتر 585 ج / 9 لتر 1,899 ج؛ C: 560 ج / 1,818 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11044,name:'جوتاشيلد إترنا',category:'دهانات خارجية — جوتاشيلد',brand:'Jotun Jotashield',unit:'دهان مائي ناعم مقاوم للغبار والأتربة للأسطح الخارجية',price:2818,priceDetails:'1 لتر: 293 ج | 10 لتر: 2,818 ج أبيض',description:'أساسات التلوين A: 0.9 لتر 277 ج / 9 لتر 2,680 ج؛ B: 270 / 2,606 ج؛ C: 254 / 2,459 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11045,name:'جوتاشيلد كاربوه مط — أبيض',category:'دهانات خارجية — مواقف السيارات',brand:'Jotun Jotashield',unit:'دهان مائي ناعم مضاد للكربنة',price:2036,priceDetails:'10 لتر: 2,036 ج',description:'أساسات التلوين A: 9 لتر 1,906 ج؛ B: 1,836 ج؛ C: 1,768 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11046,name:'جوتاشيلد كاربوه سيلك — أبيض',category:'دهانات خارجية — مواقف السيارات',brand:'Jotun Jotashield',unit:'دهان مائي ناعم مضاد للكربنة',price:2086,priceDetails:'10 لتر: 2,086 ج',description:'أساسات التلوين A: 9 لتر 2,026 ج؛ B: 1,871 ج؛ C: 1,803 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11047,name:'جوتاشيلد ألوان تدوم كلر لاست مط — أبيض',category:'دهانات خارجية — جوتاشيلد',brand:'Jotun Jotashield',unit:'دهان مط',price:2305,priceDetails:'10 لتر: 2,305 ج',description:'أساسات التلوين A: 0.9 لتر 222 ج / 9 لتر 2,158 ج؛ B: 215 / 2,079 ج؛ C: 205 / 2,001 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11048,name:'جوتاشيلد ألوان تدوم كلر لاست سيلك — أبيض',category:'دهانات خارجية — جوتاشيلد',brand:'Jotun Jotashield',unit:'دهان سيلك',price:2362,priceDetails:'10 لتر: 2,362 ج',description:'أساسات التلوين A: 0.9 لتر 237 ج / 9 لتر 2,293 ج؛ B: 218 / 2,120 ج؛ C: 211 / 2,040 ج؛ BY: 264 / 2,512 ج؛ GY: 2,197 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11049,name:'جوتاشيلد تيكس ألترا',category:'دهانات خارجية زخرفية مطاطية',brand:'Jotun Jotashield',unit:'دهان زخرفي مطاطي',price:2679,priceDetails:'10 لتر: 2,679 ج',description:'أساسات التلوين A: 9 لتر 2,546 ج؛ B: 2,460 ج؛ C: 2,371 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11050,name:'جوتاشيلد تيكس فاين',category:'دهانات خارجية زخرفية مطاطية',brand:'Jotun Jotashield',unit:'دهان زخرفي ناعم',price:2393,priceDetails:'10 لتر: 2,393 ج',description:'أساسات التلوين B: 9 لتر 2,305 ج؛ C: 2,219 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11051,name:'جوتاشيلد تيكس ميديم',category:'دهانات خارجية زخرفية مطاطية',brand:'Jotun Jotashield',unit:'دهان زخرفي متوسط الملمس',price:2349,priceDetails:'10 لتر: 2,349 ج',description:'أساسات التلوين B: 9 لتر 2,263 ج؛ C: 2,179 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11052,name:'جوتاشيلد ديكور ترافرتين',category:'دهانات خارجية زخرفية عالية الجودة',brand:'Jotun Jotashield',unit:'دهان زخرفي أبيض',price:1649,priceDetails:'10 لتر: 1,649 ج',description:'أساسات التلوين B: 9 لتر 1,591 ج؛ C: 1,532 ج',note:'قائمة الأسعار المرفقة'},
+ {id:11053,name:'جوتاشيلد ديكور تراديشنال تيكس',category:'دهانات خارجية زخرفية عالية الجودة',brand:'Jotun Jotashield',unit:'دهان زخرفي',price:1467,priceDetails:'10 لتر: 1,467 ج | 20 لتر: 2,849 ج أبيض؛ ألوان خاصة: 1,585 / 3,077 ج',description:'تشطيب زخرفي للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11054,name:'جوتاشيلد ديكور هاي بيلد',category:'دهانات خارجية زخرفية عالية الجودة',brand:'Jotun Jotashield',unit:'دهان زخرفي',price:1199,priceDetails:'10 لتر: 1,199 ج | 20 لتر: 2,328 ج أبيض؛ ألوان خاصة: 1,295 / 2,514 ج',description:'تشطيب زخرفي للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11055,name:'جوتاشيلد ديكور هاي بيلد فاين',category:'دهانات خارجية زخرفية عالية الجودة',brand:'Jotun Jotashield',unit:'دهان زخرفي ناعم (جديد)',price:1273,priceDetails:'3 لتر: 393 ج | 10 لتر: 1,273 ج | 20 لتر: 2,470 ج أبيض؛ ألوان خاصة: 1,374 ج',description:'تشطيب زخرفي ناعم للأسطح الخارجية',note:'قائمة الأسعار المرفقة'},
+ {id:11056,name:'ورنيش 999 شيلد داخلي مط/لامع',category:'ورنيشات وتشطيبات خشب',brand:'Jotun',unit:'ورنيش داخلي',price:517,priceDetails:'1 لتر: 517 ج | 3 لتر: 1,598 ج',description:'ورنيش داخلي مط أو لامع',note:'قائمة الأسعار المرفقة'},
+ {id:11057,name:'ورنيش 999 شيلد خارجي مط/لامع',category:'ورنيشات وتشطيبات خشب',brand:'Jotun',unit:'ورنيش خارجي',price:573,priceDetails:'1 لتر: 573 ج | 3 لتر: 1,770 ج',description:'ورنيش خارجي مط أو لامع',note:'قائمة الأسعار المرفقة'},
+ {id:11058,name:'ورنيش كليبر مط — شفاف',category:'ورنيشات وتشطيبات خشب',brand:'Jotun',unit:'ورنيش شفاف',price:337,priceDetails:'0.75 لتر: 337 ج | 3 لتر: 1,266 ج',description:'ورنيش شفاف مط',note:'قائمة الأسعار المرفقة'},
+ {id:11059,name:'ورنيش كليبر جلوس — شفاف',category:'ورنيشات وتشطيبات خشب',brand:'Jotun',unit:'ورنيش شفاف لامع',price:340,priceDetails:'0.75 لتر: 340 ج | 3 لتر: 1,326 ج',description:'ورنيش شفاف جلوس',note:'قائمة الأسعار المرفقة'},
+ ...['BD:2848','BS:1669','BV:973','FS:1543','GV:1688','GS:2110','GE:3546','GO:2606','GI:2293','HT:1171','OK:910','RS:3075','RB:840','RE:3981','SS:1139','SV:808','BF:9365','YC:4903','RY:1314','ST:2620'].map((v,i)=>{let [code,price]=v.split(':');return {id:11100+i,name:'صبغة يوتن — '+code,category:'صبغات — دهانات أخرى',brand:'Jotun',code,unit:'1 لتر',price:Number(price),priceDetails:'1 لتر: '+Number(price).toLocaleString('en-US')+' ج',description:'رقم الصبغة: '+(i<18?i+1:(i===18?20:i+2))+' | كود اللون: '+code,note:'جدول أرقام الصبغات في القائمة المرفقة'};})
+ ]};
+ const list=Array.isArray(companies)?companies:[];
+ let existing=list.find(x=>Number(x.id)===1||String(x.name||'').toLowerCase().includes('جوتن')||String(x.name||'').toLowerCase().includes('jotun'));
+ if(!existing){list.push(seed);return true;}
+ existing.type='paint';existing.logo=existing.logo||'JOTUN';existing.products||=[];
+ let changed=false;
+ for(const item of seed.products){let old=existing.products.find(x=>String(x.id)===String(item.id));if(!old){existing.products.push(item);changed=true;}}
+ if(existing.name!=='جوتن JOTUN'){existing.name='جوتن JOTUN';changed=true;}
+ return changed;
+}
+
 async function loadCloudState(user,profile){
  cloudReady=false;
  let base=JSON.parse(JSON.stringify(initial));
@@ -124,6 +198,7 @@ async function loadCloudState(user,profile){
   if(error)throw error;
  }
  const egyColorAdded=ensureEgyColorCatalog(base.companies);
+ const jotunAdded=ensureJotunCatalog(base.companies);
  if(profile.role==='admin'){
   const {data:profiles,error}=await sb.from('profiles').select('*').order('created_at',{ascending:true});
   // created_at is optional on this schema; retry without ordering if the column is absent.
@@ -143,7 +218,7 @@ async function loadCloudState(user,profile){
  const defaultLoc=base.locations.find(x=>x.user===user.id);
  for(const k of ['inventory','invoices','purchases','expenses'])base[k].forEach(x=>{if(x.user===user.id&&!x.locationId)x.locationId=defaultLoc.id;});
  db=base;cloudReady=true;localStorage.setItem(KEY,JSON.stringify(db));
- if(egyColorAdded && profile.role==='admin') save();
+ if((egyColorAdded||jotunAdded) && profile.role==='admin') save();
 }
 function profileToUser(p){return {id:p.id,name:p.name,email:p.email,phone:p.phone||'',address:p.address||'',role:p.role,active:p.active,from:p.license_from,to:p.license_to};}
 async function registerCustomer(){
@@ -222,7 +297,7 @@ function openCompany(id){
  let rows=(c.products||[]).map(p=>`<tr>
   <td>${esc(p.category||'—')}</td><td>${esc(p.brand||'—')}</td><td>${esc(p.code||'—')}</td>
   <td><b>${esc(p.name||p.color||'—')}</b>${p.color&&p.color!==p.name?`<div class="muted">${esc(p.color)}</div>`:''}</td>
-  <td>${esc(p.description||'—')}</td><td>${esc(p.unit||'—')}</td><td><b>${money(p.price)}</b></td>
+  <td>${esc(p.description||'—')}</td><td>${esc(p.unit||'—')}</td><td>${esc(p.priceDetails||'—')}</td><td><b>${money(p.price)}</b></td>
   ${c.type==='paint'?`<td><b class="vat-price">${money(Number(p.price||0)*1.14)}</b></td>`:''}
   <td>${esc(p.note||p.updated||'—')}</td>
   ${admin?`<td><div class="actions"><button class="btn light sm" onclick="productModal(${c.id},${p.id})">تعديل</button><button class="btn danger sm" onclick="deleteProduct(${c.id},${p.id})">حذف</button></div></td>`:''}
@@ -230,8 +305,8 @@ function openCompany(id){
  let back=c.type==='paint'?'paint':'building';
  let tools=admin?`<button class="btn gold" onclick="productModal(${c.id})">＋ إضافة صنف</button>`:'';
  document.getElementById('main').innerHTML=`${head(c.name, 'قائمة المنتجات والأسعار المسجلة', `${tools}<button class="btn light" onclick="go('${back}')">رجوع للشركات</button>`)}
- <div class="table-wrap"><table><thead><tr><th>القسم</th><th>العلامة التجارية</th><th>الكود</th><th>الصنف / اللون</th><th>الوصف والتفاصيل</th><th>الوزن / العبوة</th><th>السعر</th>${c.type==='paint'?'<th>السعر بعد إضافة 14% ضريبة القيمة المضافة</th>':''}<th>ملاحظات القائمة</th>${admin?'<th>إجراءات</th>':''}</tr></thead>
- <tbody>${rows||`<tr><td colspan="${(admin?9:8)+(c.type==='paint'?1:0)}" class="empty">لا توجد أصناف</td></tr>`}</tbody></table></div>`;
+ <div class="table-wrap"><table><thead><tr><th>القسم</th><th>العلامة التجارية</th><th>الكود</th><th>الصنف / اللون</th><th>الوصف والتفاصيل</th><th>نوع المنتج</th><th>تفاصيل أحجام العبوات والأسعار</th><th>السعر الأساسي</th>${c.type==='paint'?'<th>السعر بعد إضافة 14% ضريبة القيمة المضافة</th>':''}<th>ملاحظات القائمة</th>${admin?'<th>إجراءات</th>':''}</tr></thead>
+ <tbody>${rows||`<tr><td colspan="${(admin?10:9)+(c.type==='paint'?1:0)}" class="empty">لا توجد أصناف</td></tr>`}</tbody></table></div>`;
 }
 function userLocations(){return (db.locations||[]).filter(x=>x.user===current.id)}
 function locationSelect(id='siteSelect',selected=''){let rows=userLocations();return `<select id="${id}" required>${rows.map(x=>`<option value="${attr(x.id)}" ${String(x.id)===String(selected)?'selected':''}>${esc(x.name)} (${esc(x.type||'مخزن')})</option>`).join('')}</select>`}
@@ -300,7 +375,7 @@ function productsPage(){
   const egy=Number(c.id)===700||String(c.name||'').toLowerCase().includes('egy color');
   const productRows=(c.products||[]).map(p=>`<tr>
    ${egy?`<td>${esc(p.brand||'—')}</td><td><b>${esc(p.code||'—')}</b></td><td>${esc(p.color||p.name||'—')}</td>`:`<td>${esc(p.name||'—')}</td>`}
-   <td>${esc(p.unit||'—')}</td><td>${money(p.price)}</td>
+   <td>${esc(p.unit||'—')}</td><td>${esc(p.priceDetails||'—')}</td><td>${money(p.price)}</td>
    <td><div class="actions"><button type="button" class="btn light sm" onclick="productModal(${c.id},${p.id})">تعديل الصنف</button><button type="button" class="btn danger sm" onclick="deleteProduct(${c.id},${p.id})">حذف الصنف</button></div></td>
   </tr>`).join('');
   return `<div class="card" style="margin-bottom:14px">
@@ -313,8 +388,8 @@ function productsPage(){
     </div>
    </div>
    <div class="table-wrap" style="margin-top:12px"><table>
-    <thead><tr>${egy?'<th>القائمة / العلامة</th><th>الكود</th><th>اللون</th>':'<th>الصنف</th>'}<th>الوحدة</th><th>السعر</th><th>إجراءات</th></tr></thead>
-    <tbody>${productRows||`<tr><td colspan="${egy?6:4}" class="empty">لا توجد أصناف مسجلة</td></tr>`}</tbody>
+    <thead><tr>${egy?'<th>القائمة / العلامة</th><th>الكود</th><th>اللون</th>':'<th>الصنف</th>'}<th>الوحدة</th><th>تفاصيل العبوات والأسعار</th><th>السعر الأساسي</th><th>إجراءات</th></tr></thead>
+    <tbody>${productRows||`<tr><td colspan="${egy?7:5}" class="empty">لا توجد أصناف مسجلة</td></tr>`}</tbody>
    </table></div>
   </div>`;
  }).join('');
@@ -332,7 +407,7 @@ function productModal(cid,pid){
  <div class="form-grid"><div class="field"><label>القسم / التصنيف</label><input id="prCategory" value="${attr(p.category||'')}" placeholder="دهانات داخلية / خارجية / ديكورية"></div><div class="field"><label>العلامة التجارية / القائمة</label><input id="prBrand" value="${attr(p.brand||'')}"></div>
  <div class="field"><label>كود الصنف / اللون</label><input id="prCode" value="${attr(p.code||'')}"></div><div class="field"><label>اللون أو التمييز</label><input id="prColor" value="${attr(p.color||'')}"></div></div>
  <div class="field"><label>اسم الصنف</label><input id="prName" required value="${attr(p.name||'')}"></div>
- <div class="field"><label>الوصف والتفاصيل</label><textarea id="prDescription" rows="3">${esc(p.description||'')}</textarea></div>
+ <div class="field"><label>الوصف والتفاصيل</label><textarea id="prDescription" rows="3">${esc(p.description||'')}</textarea></div><div class="field"><label>تفاصيل أحجام العبوات والأسعار (كل حجم وسعر)</label><textarea id="prPriceDetails" rows="3" placeholder="9 لتر: 1,200 ج | 20 لتر: 2,400 ج">${esc(p.priceDetails||'')}</textarea></div>
  <div class="form-grid"><div class="field"><label>الوزن / العبوة</label><input id="prUnit" value="${attr(p.unit||'')}" placeholder="عبوة 0.900 لتر / جالون 3 لتر / شيكارة 20 كجم"></div><div class="field"><label>السعر قبل الضريبة بالجنيه</label><input id="prPrice" type="number" min="0" step=".01" required value="${p.price??''}" oninput="updateProductVatPreview()"></div></div>
  ${c.type==='paint'?`<div class="field"><label>السعر بعد إضافة 14% ضريبة القيمة المضافة</label><input id="prPriceVat" type="text" readonly value="${money(Number(p.price||0)*1.14)}" style="background:#eef6fb;font-weight:700;color:#123b59"></div>`:''}
  <div class="field"><label>ملاحظات / تاريخ القائمة</label><input id="prNote" value="${attr(p.note||p.updated||'')}"></div><button class="btn">حفظ الصنف</button></form>`)
@@ -341,7 +416,7 @@ function updateProductVatPreview(){const price=Number(document.getElementById('p
 function saveProduct(e,cid,pid){
  e.preventDefault();if(!isAdmin()){toast('غير مصرح لك بتعديل الأصناف');return;}
  let c=db.companies.find(x=>x.id===cid);if(!c)return;c.products||=[];
- let d={name:document.getElementById('prName').value.trim(),brand:document.getElementById('prBrand').value.trim(),code:document.getElementById('prCode').value.trim(),color:document.getElementById('prColor').value.trim(),category:document.getElementById('prCategory').value.trim(),description:document.getElementById('prDescription').value.trim(),unit:document.getElementById('prUnit').value.trim(),price:Number(document.getElementById('prPrice').value),note:document.getElementById('prNote').value.trim(),updated:new Date().toLocaleDateString('ar-EG')};
+ let d={name:document.getElementById('prName').value.trim(),brand:document.getElementById('prBrand').value.trim(),code:document.getElementById('prCode').value.trim(),color:document.getElementById('prColor').value.trim(),category:document.getElementById('prCategory').value.trim(),description:document.getElementById('prDescription').value.trim(),priceDetails:document.getElementById('prPriceDetails').value.trim(),unit:document.getElementById('prUnit').value.trim(),price:Number(document.getElementById('prPrice').value),note:document.getElementById('prNote').value.trim(),updated:new Date().toLocaleDateString('ar-EG')};
  let p=c.products.find(x=>String(x.id)===String(pid));if(p)Object.assign(p,d);else c.products.push({id:Date.now(),...d});save();closeModal();openCompany(cid);toast('تم حفظ الصنف على قاعدة البيانات');
 }
 function deleteProduct(cid,pid){
